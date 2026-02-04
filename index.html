@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriCalc">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>NutriCalc</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a0f;color:#fff;font-family:'Outfit',-apple-system,sans-serif;min-height:100vh;min-height:100dvh;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(59,130,246,.05) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(99,102,241,.03) 0%,transparent 50%)}
+.app{max-width:500px;margin:0 auto;padding:16px 16px 60px}
+input,button{font-family:inherit}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.logo{font-size:24px;font-weight:900;background:linear-gradient(135deg,#fff,rgba(255,255,255,.6));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:1px}
+.btn-reset{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:rgba(255,255,255,.4);font-size:11px;font-weight:600;cursor:pointer}
+
+/* Toggle */
+.toggle{display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.04);margin:14px 0 16px}
+.toggle button{flex:1;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:rgba(255,255,255,.4);font-family:inherit;transition:.2s}
+.toggle button.active{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.toggle .label{font-size:13px;font-weight:700}
+.toggle .sub2{font-size:10px;opacity:.5;margin-top:1px}
+
+/* Gauges */
+.gauges{display:flex;justify-content:space-around;align-items:center;padding:16px 4px;border-radius:18px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);margin-bottom:12px}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:3px}
+.gauge-ring{position:relative;width:90px;height:90px}
+.gauge-ring svg{transform:rotate(-90deg);position:absolute}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-val{font-size:18px;font-weight:800}
+.gauge-max{font-size:9px;color:rgba(255,255,255,.35);line-height:1}
+.gauge-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1.5px}
+
+/* Remaining */
+.remaining{display:flex;gap:10px;padding:10px 14px;border-radius:10px;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+.remaining.ok{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.12)}
+.remaining.over{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.12)}
+.remaining span{font-size:11px;font-weight:600}
+.r-label{color:rgba(255,255,255,.4)}
+.r-kcal-ok{color:#22c55e;font-weight:700!important}
+.r-kcal-over{color:#ef4444;font-weight:700!important}
+.r-p{color:#f87171}.r-g{color:#60a5fa}.r-l{color:#fbbf24}
+
+/* Macro bars */
+.macrobars{display:flex;gap:14px;margin-bottom:18px}
+.macrobar{flex:1}
+.macrobar-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.macrobar-lbl{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px}
+.macrobar-val{font-size:11px;font-weight:700}
+.macrobar-track{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.macrobar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* Meal tabs */
+.meal-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;margin-bottom:14px}
+.meal-tabs::-webkit-scrollbar{display:none}
+.meal-tab{padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:transparent;color:rgba(255,255,255,.4);cursor:pointer;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:6px;font-family:inherit}
+.meal-tab.active{border-color:#6366f1;background:rgba(99,102,241,.1);color:#a5b4fc}
+.meal-tab .kcal-badge{font-size:9px;opacity:.5}
+.btn-add-meal{padding:7px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.3);cursor:pointer;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;font-family:inherit}
+
+/* Meal header */
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.meal-name{font-size:14px;font-weight:700;color:#a5b4fc}
+.btn-del-meal{background:none;border:none;color:rgba(255,255,255,.2);font-size:11px;cursor:pointer;font-family:inherit}
+
+/* Food items */
+.food-list{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.food-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.05)}
+.food-emoji{font-size:18px}
+.food-info{flex:1;min-width:0}
+.food-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-qty{font-size:10px;color:rgba(255,255,255,.35)}
+.food-macros{display:flex;gap:8px;font-size:11px;flex-shrink:0}
+.food-macros .p{color:#f87171;font-weight:600}.food-macros .g{color:#60a5fa;font-weight:600}.food-macros .l{color:#fbbf24;font-weight:600}
+.food-macros .k{color:rgba(255,255,255,.5);font-weight:700;min-width:32px;text-align:right}
+.btn-remove{background:none;border:none;color:rgba(255,255,255,.15);cursor:pointer;font-size:16px;padding:4px 6px;border-radius:6px;flex-shrink:0}
+.meal-subtotal{display:flex;justify-content:flex-end;gap:12px;padding:6px 12px;border-top:1px solid rgba(255,255,255,.04);font-size:11px}
+.empty-meal{padding:24px;text-align:center;color:rgba(255,255,255,.15);font-size:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.06);margin-bottom:14px}
+
+/* Selector */
+.selector{background:rgba(255,255,255,.03);border-radius:16px;border:1px solid rgba(255,255,255,.06);padding:16px}
+.selector h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.cat-pills{display:flex;gap:5px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{padding:6px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;font-family:inherit;transition:.2s}
+.cat-pill.active{border-color:#60a5fa;background:rgba(96,165,250,.15);color:#60a5fa}
+.search-input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-size:14px;outline:none;box-sizing:border-box;margin-bottom:8px}
+.food-options{max-height:180px;overflow-y:auto;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.2);margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.food-option{padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-left:3px solid transparent}
+.food-option:active,.food-option.selected{background:rgba(96,165,250,.12);border-left-color:#60a5fa}
+.food-option.selected .opt-name{color:#60a5fa;font-weight:600}
+.opt-name{font-size:13px;color:rgba(255,255,255,.8)}
+.opt-macros{font-size:10px;color:rgba(255,255,255,.25);flex-shrink:0;margin-left:8px}
+.qty-row{display:flex;gap:8px;align-items:flex-end}
+.qty-row label{font-size:10px;color:rgba(255,255,255,.4);margin-bottom:3px;display:block}
+.qty-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#fff;font-size:16px;font-weight:700;outline:none;box-sizing:border-box}
+.qty-preview{font-size:10px;color:rgba(255,255,255,.3);min-width:55px;text-align:center;padding-bottom:12px}
+.btn-add{padding:10px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit}
+
+/* Summary */
+.btn-summary{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);color:rgba(255,255,255,.5);font-size:13px;font-weight:600;cursor:pointer;margin-top:18px;font-family:inherit}
+.summary{margin-top:8px;padding:14px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05)}
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:11px}
+.summary-name{font-weight:600;color:rgba(255,255,255,.6)}
+.summary-macros{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ─── DATA ───
+const FOOD_DB = {
+  proteins: [
+    {id:"poulet",name:"Poulet / Dinde",p:31,g:0,l:3.6,unit:"g",emoji:"🍗"},
+    {id:"boeuf5",name:"Bœuf 5% MG",p:26,g:0,l:5,unit:"g",emoji:"🥩"},
+    {id:"saumon",name:"Saumon",p:20,g:0,l:13,unit:"g",emoji:"🐟"},
+    {id:"cabillaud",name:"Cabillaud",p:18,g:0,l:1,unit:"g",emoji:"🐠"},
+    {id:"thon",name:"Thon naturel (boîte)",p:26,g:0,l:1,unit:"g",emoji:"🥫"},
+    {id:"oeufs",name:"Œuf entier (×60g)",p:7.5,g:0.4,l:5.3,unit:"unité(s)",per:60,emoji:"🥚"},
+    {id:"blancs",name:"Blanc d'œuf (×33g)",p:3.6,g:0.2,l:0.1,unit:"unité(s)",per:33,emoji:"🍳"},
+    {id:"fromage_blanc",name:"Fromage blanc 0%",p:8,g:4,l:0.2,unit:"g",emoji:"🥛"},
+    {id:"whey",name:"Whey isolat (dose 40g)",p:33,g:2,l:1,unit:"dose(s)",per:40,emoji:"🥤"},
+    {id:"caseine",name:"Caséine (dose 30g)",p:24,g:3,l:1,unit:"dose(s)",per:30,emoji:"🥤"},
+  ],
+  carbs: [
+    {id:"riz",name:"Riz basmati (cuit)",p:2.7,g:28,l:0.3,unit:"g",emoji:"🍚"},
+    {id:"riz_cru",name:"Riz basmati (cru)",p:7.5,g:78,l:1,unit:"g",emoji:"🍚"},
+    {id:"patate_douce",name:"Patate douce (cuite)",p:1.6,g:20,l:0.1,unit:"g",emoji:"🍠"},
+    {id:"flocons",name:"Flocons d'avoine",p:11,g:60,l:7,unit:"g",emoji:"🥣"},
+    {id:"pain",name:"Pain complet",p:9,g:42,l:3.5,unit:"g",emoji:"🍞"},
+    {id:"banane",name:"Banane (×120g)",p:1.3,g:27,l:0.4,unit:"unité(s)",per:120,emoji:"🍌"},
+    {id:"pomme",name:"Pomme (×180g)",p:0.5,g:25,l:0.3,unit:"unité(s)",per:180,emoji:"🍎"},
+    {id:"creme_riz",name:"Crème de riz",p:7,g:80,l:1,unit:"g",emoji:"🥣"},
+    {id:"quinoa",name:"Quinoa (cuit)",p:4.4,g:21,l:1.9,unit:"g",emoji:"🌾"},
+    {id:"maltodextrine",name:"Maltodextrine (dose 30g)",p:0,g:28,l:0,unit:"dose(s)",per:30,emoji:"⚡"},
+  ],
+  fats: [
+    {id:"huile_olive",name:"Huile d'olive (1 càs=10ml)",p:0,g:0,l:10,unit:"càs",per:10,emoji:"🫒"},
+    {id:"amandes",name:"Amandes",p:21,g:9,l:50,unit:"g",emoji:"🥜"},
+    {id:"beurre_cacahuete",name:"Beurre de cacahuète",p:25,g:12,l:50,unit:"g",emoji:"🥜"},
+    {id:"avocat",name:"Avocat (×200g)",p:4,g:17,l:29,unit:"unité(s)",per:200,emoji:"🥑"},
+    {id:"noix",name:"Noix / Cerneaux",p:15,g:7,l:65,unit:"g",emoji:"🌰"},
+  ],
+  veggies: [
+    {id:"brocoli",name:"Brocoli",p:2.8,g:7,l:0.4,unit:"g",emoji:"🥦"},
+    {id:"epinards",name:"Épinards",p:2.9,g:3.6,l:0.4,unit:"g",emoji:"🥬"},
+    {id:"haricots",name:"Haricots verts",p:1.8,g:7,l:0.1,unit:"g",emoji:"🫘"},
+    {id:"courgette",name:"Courgette",p:1.2,g:3.1,l:0.3,unit:"g",emoji:"🥒"},
+    {id:"poivron",name:"Poivron",p:1,g:6,l:0.3,unit:"g",emoji:"🫑"},
+  ],
+  other: [
+    {id:"miel",name:"Miel",p:0.3,g:82,l:0,unit:"g",emoji:"🍯"},
+    {id:"eaa",name:"EAA / BCAA (dose 10g)",p:8,g:1,l:0,unit:"dose(s)",per:10,emoji:"💊"},
+    {id:"creatine",name:"Créatine (dose 5g)",p:0,g:0,l:0,unit:"dose(s)",per:5,emoji:"💊"},
+  ]
+};
+const ALL_FOODS = Object.values(FOOD_DB).flat();
+const TARGETS = { training:{kcal:4200,p:270,g:530,l:90}, rest:{kcal:3600,p:250,g:380,l:100} };
+const CATS = [{key:"all",label:"Tout",emoji:"📋"},{key:"proteins",label:"Prot",emoji:"🥩"},{key:"carbs",label:"Gluc",emoji:"🍚"},{key:"fats",label:"Lip",emoji:"🥑"},{key:"veggies",label:"Lég",emoji:"🥦"},{key:"other",label:"Suppl",emoji:"💊"}];
+const DEFAULT_MEALS = ["Petit-déj","Collation 1","Déjeuner","Pré-training","Post-training","Dîner","Coucher"];
+
+function calc(food, qty) {
+  const b = food.per || 100, f = qty / b;
+  return { p:Math.round(food.p*f*10)/10, g:Math.round(food.g*f*10)/10, l:Math.round(food.l*f*10)/10, kcal:Math.round((food.p*4+food.g*4+food.l*9)*f) };
+}
+function save(k,v){try{localStorage.setItem('nc_'+k,JSON.stringify(v))}catch{}}
+function load(k,fb){try{const v=localStorage.getItem('nc_'+k);return v?JSON.parse(v):fb}catch{return fb}}
+function today(){return new Date().toISOString().slice(0,10)}
+
+// ─── STATE ───
+let state = {
+  dayType: load('dayType','training'),
+  slots: (() => { const d=load('date',null); return d===today() ? load('slots', DEFAULT_MEALS.map(n=>({name:n,items:[]}))) : DEFAULT_MEALS.map(n=>({name:n,items:[]})); })(),
+  active: 0,
+  selCat: 'all',
+  selFood: null,
+  qty: '',
+  search: '',
+  showSummary: false
+};
+
+function persist() { save('dayType',state.dayType); save('slots',state.slots); save('date',today()); }
+
+// ─── RENDER ───
+function render() {
+  const t = TARGETS[state.dayType];
+  const totals = state.slots.flatMap(s=>s.items).reduce((a,i)=>({p:a.p+i.n.p,g:a.g+i.n.g,l:a.l+i.n.l,kcal:a.kcal+i.n.kcal}),{p:0,g:0,l:0,kcal:0});
+  const rem = {kcal:t.kcal-totals.kcal,p:t.p-totals.p,g:t.g-totals.g,l:t.l-totals.l};
+  const isOk = rem.kcal > 0;
+  const slot = state.slots[state.active] || {name:'',items:[]};
+  const slotTotals = slot.items.reduce((a,i)=>({p:a.p+i.n.p,g:a.g+i.n.g,l:a.l+i.n.l,kcal:a.kcal+i.n.kcal}),{p:0,g:0,l:0,kcal:0});
+
+  // Filter foods
+  let foods = state.selCat==='all' ? ALL_FOODS : (FOOD_DB[state.selCat]||[]);
+  if(state.search.trim()) { const s=state.search.toLowerCase(); foods=foods.filter(f=>f.name.toLowerCase().includes(s)); }
+
+  function ring(val,max,color,lbl) {
+    const pct=Math.min(val/max,1), r=33, c=2*Math.PI*r, off=c*(1-pct), over=val>max, col=over?'#ef4444':color;
+    return `<div class="gauge"><div class="gauge-ring"><svg width="90" height="90"><circle cx="45" cy="45" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="6"/><circle cx="45" cy="45" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round" style="transition:stroke-dashoffset .6s"/></svg><div class="gauge-center"><span class="gauge-val" style="color:${col}">${Math.round(val)}</span><span class="gauge-max">/ ${max}</span></div></div><span class="gauge-label">${lbl}</span></div>`;
+  }
+
+  function bar(val,max,color,lbl) {
+    const pct=Math.min(val/max*100,100), over=val>max, col=over?'#ef4444':color;
+    return `<div class="macrobar"><div class="macrobar-top"><span class="macrobar-lbl">${lbl}</span><span class="macrobar-val" style="color:${col}">${Math.round(val)}g <span style="font-weight:400;color:rgba(255,255,255,.3);font-size:10px">/ ${max}g</span></span></div><div class="macrobar-track"><div class="macrobar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+  }
+
+  let html = `
+  <!-- Header -->
+  <div class="header">
+    <div><div class="logo">🏋️ NutriCalc</div><div class="sub">197cm · 95kg · Masse sèche</div></div>
+    <button class="btn-reset" onclick="resetAll()">🔄 Reset</button>
+  </div>
+
+  <!-- Day toggle -->
+  <div class="toggle">
+    <button class="${state.dayType==='training'?'active':''}" onclick="setDay('training')"><div class="label">🔥 Entraînement</div><div class="sub2">4 200 kcal</div></button>
+    <button class="${state.dayType==='rest'?'active':''}" onclick="setDay('rest')"><div class="label">💤 Repos</div><div class="sub2">3 600 kcal</div></button>
+  </div>
+
+  <!-- Gauges -->
+  <div class="gauges">
+    ${ring(totals.kcal,t.kcal,'#8b5cf6','KCAL')}
+    ${ring(totals.p,t.p,'#f87171','PROT')}
+    ${ring(totals.g,t.g,'#60a5fa','GLUC')}
+    ${ring(totals.l,t.l,'#fbbf24','LIP')}
+  </div>
+
+  <!-- Remaining -->
+  <div class="remaining ${isOk?'ok':'over'}">
+    <span class="r-label">${isOk?'Reste :':'⚠️ Excès :'}</span>
+    <span class="${isOk?'r-kcal-ok':'r-kcal-over'}">${Math.abs(Math.round(rem.kcal))} kcal</span>
+    <span class="r-p">${Math.abs(Math.round(rem.p))}g P</span>
+    <span class="r-g">${Math.abs(Math.round(rem.g))}g G</span>
+    <span class="r-l">${Math.abs(Math.round(rem.l))}g L</span>
+  </div>
+
+  <!-- Macro bars -->
+  <div class="macrobars">${bar(totals.p,t.p,'#f87171','Protéines')}${bar(totals.g,t.g,'#60a5fa','Glucides')}${bar(totals.l,t.l,'#fbbf24','Lipides')}</div>
+
+  <!-- Meal tabs -->
+  <div class="meal-tabs">
+    ${state.slots.map((s,i)=>{
+      const sk=s.items.reduce((a,x)=>a+x.n.kcal,0);
+      return `<button class="meal-tab ${i===state.active?'active':''}" onclick="setActive(${i})">${s.name}${sk?`<span class="kcal-badge">${sk}</span>`:''}</button>`;
+    }).join('')}
+    <button class="btn-add-meal" onclick="addMeal()">+ Repas</button>
+  </div>
+
+  <!-- Meal header -->
+  <div class="meal-header">
+    <span class="meal-name">${slot.name}</span>
+    ${state.slots.length>1?`<button class="btn-del-meal" onclick="delMeal(${state.active})">Supprimer</button>`:''}
+  </div>
+
+  <!-- Items -->
+  ${slot.items.length ? `<div class="food-list">
+    ${slot.items.map((item,i)=>`
+      <div class="food-item">
+        <span class="food-emoji">${item.emoji}</span>
+        <div class="food-info"><div class="food-name">${item.name}</div><div class="food-qty">${item.qty} ${item.unit}</div></div>
+        <div class="food-macros"><span class="p">${item.n.p}P</span><span class="g">${item.n.g}G</span><span class="l">${item.n.l}L</span><span class="k">${item.n.kcal}</span></div>
+        <button class="btn-remove" onclick="removeFood(${state.active},${i})">✕</button>
+      </div>
+    `).join('')}
+    <div class="meal-subtotal">
+      <span class="r-p" style="font-weight:700">${Math.round(slotTotals.p)}g P</span>
+      <span class="r-g" style="font-weight:700">${Math.round(slotTotals.g)}g G</span>
+      <span class="r-l" style="font-weight:700">${Math.round(slotTotals.l)}g L</span>
+      <span style="color:#fff;font-weight:800">${slotTotals.kcal} kcal</span>
+    </div>
+  </div>` : `<div class="empty-meal">Aucun aliment dans ce repas</div>`}
+
+  <!-- Food Selector -->
+  <div class="selector">
+    <h3>➕ Ajouter un aliment</h3>
+    <div class="cat-pills">
+      ${CATS.map(c=>`<button class="cat-pill ${state.selCat===c.key?'active':''}" onclick="setCat('${c.key}')">${c.emoji} ${c.label}</button>`).join('')}
+    </div>
+    <input class="search-input" type="text" placeholder="🔍  Rechercher..." value="${state.search}" oninput="setSearch(this.value)">
+    <div class="food-options">
+      ${foods.length ? foods.map(f=>`
+        <div class="food-option ${state.selFood&&state.selFood.id===f.id?'selected':''}" onclick="selectFood('${f.id}')">
+          <span class="opt-name">${f.emoji} ${f.name}</span>
+          <span class="opt-macros">P:${f.p} G:${f.g} L:${f.l}</span>
+        </div>
+      `).join('') : `<div style="padding:16px;text-align:center;color:rgba(255,255,255,.3);font-size:12px">Aucun résultat</div>`}
+    </div>
+    ${state.selFood ? `
+    <div class="qty-row">
+      <div style="flex:1">
+        <label>Quantité (${state.selFood.unit})</label>
+        <input class="qty-input" type="number" value="${state.qty}" min="0" step="${state.selFood.per?1:10}" oninput="setQty(this.value)" onkeydown="if(event.key==='Enter')addFood()">
+      </div>
+      ${state.qty&&parseFloat(state.qty)>0 ? `<div class="qty-preview">${calc(state.selFood, state.selFood.per?parseFloat(state.qty)*state.selFood.per:parseFloat(state.qty)).kcal} kcal</div>` : ''}
+      <button class="btn-add" onclick="addFood()">+ Ajouter</button>
+    </div>` : ''}
+  </div>
+
+  <!-- Summary -->
+  ${state.slots.filter(s=>s.items.length>0).length>1 ? `
+    <button class="btn-summary" onclick="toggleSummary()">📊 ${state.showSummary?'Masquer':'Voir'} le résumé par repas</button>
+    ${state.showSummary ? `<div class="summary">
+      ${state.slots.map(s=>{
+        if(!s.items.length) return '';
+        const st=s.items.reduce((a,i)=>({p:a.p+i.n.p,g:a.g+i.n.g,l:a.l+i.n.l,kcal:a.kcal+i.n.kcal}),{p:0,g:0,l:0,kcal:0});
+        return `<div class="summary-row"><span class="summary-name">${s.name}</span><div class="summary-macros"><span class="r-p">${Math.round(st.p)}P</span><span class="r-g">${Math.round(st.g)}G</span><span class="r-l">${Math.round(st.l)}L</span><span style="font-weight:700;color:#fff">${st.kcal}</span></div></div>`;
+      }).join('')}
+    </div>` : ''}
+  ` : ''}`;
+
+  document.getElementById('app').innerHTML = html;
+}
+
+// ─── ACTIONS ───
+function setDay(d){state.dayType=d;persist();render()}
+function setActive(i){state.active=i;render()}
+function resetAll(){state.slots=DEFAULT_MEALS.map(n=>({name:n,items:[]}));state.active=0;persist();render()}
+function addMeal(){const n=prompt('Nom du repas :','Repas '+(state.slots.length+1));if(n){state.slots.push({name:n,items:[]});state.active=state.slots.length-1;persist();render()}}
+function delMeal(i){if(state.slots.length<=1)return;state.slots.splice(i,1);if(state.active>=i&&state.active>0)state.active--;persist();render()}
+function setCat(c){state.selCat=c;state.selFood=null;render()}
+function setSearch(v){state.search=v;render()}
+function selectFood(id){const f=ALL_FOODS.find(x=>x.id===id);state.selFood=f;state.qty=f.per?'1':'100';render();
+  // Focus quantity input
+  setTimeout(()=>{const inp=document.querySelector('.qty-input');if(inp)inp.focus()},50);
+}
+function setQty(v){state.qty=v;render()}
+function addFood(){
+  if(!state.selFood||!state.qty||parseFloat(state.qty)<=0)return;
+  const q=parseFloat(state.qty), rq=state.selFood.per?q*state.selFood.per:q;
+  state.slots[state.active].items.push({id:state.selFood.id,name:state.selFood.name,emoji:state.selFood.emoji,unit:state.selFood.unit,qty:q,n:calc(state.selFood,rq)});
+  state.selFood=null;state.qty='';state.search='';persist();render();
+}
+function removeFood(si,fi){state.slots[si].items.splice(fi,1);persist();render()}
+function toggleSummary(){state.showSummary=!state.showSummary;render()}
+
+// ─── INIT ───
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
